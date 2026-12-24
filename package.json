@@ -8,13 +8,13 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "prerender": "node scripts/prerender.js",
-    "build:seo": "npm run build && npm run prerender",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:snapshot": "npm run build -- --save-snapshot"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "@reduxjs/toolkit": "^2.10.1",
     "@tailwindcss/vite": "^4.1.17",
     "axios": "^1.13.2",

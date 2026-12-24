@@ -3,7 +3,21 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), tailwindcss()],
   base: '/',
-})
+  build: isSsrBuild
+    ? { copyPublicDir: false }
+    : {
+        manifest: true, // read by scripts/prerender.js
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              react: ['react', 'react-dom', 'react-router-dom'],
+              firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+              motion: ['framer-motion'],
+            },
+          },
+        },
+      },
+}))

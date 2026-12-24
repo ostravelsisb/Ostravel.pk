@@ -6,46 +6,45 @@ import { FaGlobeAmericas, FaSearchMinus } from "react-icons/fa";
 import { db } from "../firbase";
 import SEO from "../Components/SEO";
 import CountryTemplate from "../Countries/CountryTemplate";
+import { usePrerenderData } from "../seo/context";
+import { countrySeo, isThin } from "../seo/countries";
 
-// Old file statically imported ~50 country .jsx components and mapped slug ->
-// component. Countries now live in Firestore (`countries` collection, doc id
-// = slug) so admins can add/edit/remove them without a code deploy. This page
-// just fetches the one doc it needs and renders it through CountryTemplate.
+// Countries live in Firestore (`countries` collection, doc id = slug) so admins
+// can edit them without a code deploy. The prerendered HTML already contains the
+// country as it was at build time; the browser then refreshes it from Firestore.
 export default function Countrypage() {
   const { country: countrySlug } = useParams();
   const slug = (countrySlug || "").toLowerCase();
+  // Keyed so that moving between countries never shows the previous one's data.
+  return <CountryView key={slug} slug={slug} />;
+}
 
-  const [country, setCountry] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+function CountryView({ slug }) {
+  const prerendered = usePrerenderData()?.countries?.[slug] || null;
+  const [country, setCountry] = useState(prerendered);
+  const [status, setStatus] = useState(prerendered ? "ready" : "loading");
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setNotFound(false);
-    setCountry(null);
-
     getDoc(doc(db, "countries", slug))
       .then((snap) => {
         if (cancelled) return;
         if (snap.exists()) {
-          setCountry({ id: snap.id, ...snap.data() });
+          setCountry((prev) => ({ updatedAt: prev?.updatedAt, ...snap.data(), id: snap.id }));
+          setStatus("ready");
         } else {
-          setNotFound(true);
+          setStatus("notFound");
         }
       })
       .catch((err) => {
         console.error("Error fetching country:", err);
-        if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        // Keep the prerendered content if there is any.
+        if (!cancelled && !prerendered) setStatus("notFound");
       });
-
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, prerendered]);
 
-  if (loading) {
+  if (status === "loading") {
     return (
       <div className="container mx-auto p-10 min-h-screen flex items-center justify-center">
         <motion.div
@@ -57,28 +56,38 @@ export default function Countrypage() {
     );
   }
 
-  if (notFound || !country) {
+  if (status === "notFound") {
     return (
       <div className="container mx-auto p-10 min-h-screen flex flex-col items-center justify-center text-center">
+        <SEO title="Country Not Found" description="We have no visa information for this country yet." path={`/visa/${slug}`} noindex />
         <FaSearchMinus className="text-6xl text-gray-300 mb-6" />
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Country Not Found</h1>
         <p className="text-gray-500 mb-6">
-          We couldn't find visa information for "{countrySlug}".
+          We couldn't find visa information for "{slug}".
         </p>
-        <Link to="/visa" className="inline-flex items-center gap-2 text-blue-600 hover:underline">
+        <Link to="/visas" className="inline-flex items-center gap-2 text-blue-600 hover:underline">
           <FaGlobeAmericas /> Browse all countries
         </Link>
       </div>
     );
   }
 
+  const seo = countrySeo(slug, country);
+  const breadcrumbs = [{ name: "Home", url: "/" }, { name: "Visa Services", url: "/visas" }, { name: `${seo.name} Visa` }];
+
   return (
     <>
       <SEO
-        title={`${country.name} Visa for Pakistani Citizens | O.S. Travel & Tours`}
-        description={`Visa requirements, fees, documents and embassy info for ${country.name}.`}
+        title={seo.title}
+        description={seo.description}
+        path={`/visa/${slug}`}
+        breadcrumbs={breadcrumbs}
+        faqs={(country.faqs || []).map(({ q, a }) => ({ q, a: a.replaceAll("*", "") }))}
+        schema={seo.schema}
+        dateModified={country.updatedAt}
+        noindex={isThin(country)}
       />
-      <CountryTemplate country={country} />
+      <CountryTemplate country={country} slug={slug} seo={seo} breadcrumbs={breadcrumbs} />
     </>
   );
 }

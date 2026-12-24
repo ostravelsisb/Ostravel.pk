@@ -1,7 +1,15 @@
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { FaClock, FaUser, FaCalendarAlt } from "react-icons/fa";
 import SEO from "../Components/SEO";
+import NotFound from "./NotFound";
+import { slugName } from "../seo/countries";
 import { getPostBySlug, getRelatedPosts } from "../Data/blogPosts";
+
+const LINK_LABELS = {
+  "/haj": "Umrah package prices",
+  "/fileprocessing": "Visa file processing service",
+  "/visas": "Visa requirements by country",
+};
 
 function ContentBlock({ block, index }) {
   if (block.type === "h2") {
@@ -35,7 +43,7 @@ export default function BlogPost() {
   const post = getPostBySlug(slug);
 
   if (!post) {
-    return <Navigate to="/blog" replace />;
+    return <NotFound />;
   }
 
   const related = getRelatedPosts(post.slug, post.category);
@@ -43,14 +51,14 @@ export default function BlogPost() {
   return (
     <div className="w-full bg-white overflow-x-hidden min-h-screen">
       <SEO
-        title={post.title}
-        description={post.excerpt}
-        keywords={post.tags}
+        title={post.seoTitle || post.title}
+        description={post.seoDescription || post.excerpt}
         image={post.image}
+        imageAlt={post.imageAlt}
         path={`/blog/${post.slug}`}
         type="article"
         datePublished={post.date}
-        dateModified={post.date}
+        dateModified={post.updated || post.date}
         faqs={post.faqs && post.faqs.length > 0 ? post.faqs : null}
         breadcrumbs={[
           { name: "Home", url: "/" },
@@ -74,13 +82,18 @@ export default function BlogPost() {
         </h1>
         <div className="flex flex-wrap items-center gap-5 text-sm text-gray-500 mb-8 pb-6 border-b border-gray-100">
           <span className="flex items-center gap-1.5"><FaUser /> {post.author}</span>
-          <span className="flex items-center gap-1.5"><FaCalendarAlt /> {new Date(post.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
+          <span className="flex items-center gap-1.5"><FaCalendarAlt /> Updated {new Date(post.updated || post.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</span>
           <span className="flex items-center gap-1.5"><FaClock /> {post.readTime}</span>
         </div>
 
         <img
           src={post.image}
-          alt={post.title}
+          srcSet={`${post.image.replace("-1600", "-800")} 800w, ${post.image} 1600w`}
+          sizes="(min-width: 768px) 768px, 100vw"
+          alt={post.imageAlt}
+          width="1600"
+          height="900"
+          fetchPriority="high"
           className="w-full h-72 md:h-96 object-cover rounded-2xl mb-8"
         />
 
@@ -106,13 +119,20 @@ export default function BlogPost() {
           </div>
         )}
 
-        <div className="mt-10 pt-8 border-t border-gray-100 flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <span key={tag} className="text-xs bg-gray-100 text-gray-600 rounded-full px-3 py-1">
-              {tag}
-            </span>
-          ))}
-        </div>
+        {post.links?.length > 0 && (
+          <div className="mt-10 pt-8 border-t border-gray-100">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Fees, documents and embassy details</h2>
+            <ul className="flex flex-wrap gap-3">
+              {post.links.map((l) => (
+                <li key={l}>
+                  <Link to={l} className="inline-block text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-full px-4 py-2">
+                    {l.startsWith("/visa/") ? `${slugName(l.slice(6))} visa from Pakistan` : LINK_LABELS[l]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="mt-10 bg-blue-50 rounded-2xl p-6 text-center">
           <p className="text-gray-700 mb-3 font-medium">
@@ -138,7 +158,7 @@ export default function BlogPost() {
                   to={`/blog/${r.slug}`}
                   className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <img src={r.image} alt={r.title} className="w-full h-32 object-cover" />
+                  <img src={r.image.replace("-1600", "-800")} alt={r.imageAlt} width="800" height="450" loading="lazy" className="w-full h-32 object-cover" />
                   <div className="p-4">
                     <h3 className="font-semibold text-gray-900 text-sm">{r.title}</h3>
                   </div>

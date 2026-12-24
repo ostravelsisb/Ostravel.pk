@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { isPrivatePath } from "../seo/site";
 import { onAuthStateChanged, db } from "../firbase"; // Import db
 import { collection, query, where, getDocs, doc, getDoc } from "firebase/firestore";
 
@@ -14,6 +16,7 @@ import LoadingSpinner from "../Components/LoadingSpinner"; // Import Spinner
 // ... existing imports
 
 export function AuthProvider({ children }) {
+  const { pathname } = useLocation();
   const [currentUser, setCurrentUser] = useState(null);
   const [userRole, setUserRole] = useState(null); // 'admin' | 'subAdmin' | 'user' | null
   const [userData, setUserData] = useState(null); // Full user document from Firestore
@@ -96,7 +99,8 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {loading ? <LoadingSpinner /> : children}
+      {/* Public pages render straight away; only account pages wait for the auth check. */}
+      {loading && isPrivatePath(pathname) ? <LoadingSpinner /> : children}
     </AuthContext.Provider>
   );
 }

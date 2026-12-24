@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -8,7 +8,7 @@ import VisaForm from "../SildeComponents/VisaFrorm";
 import Hotelform from "../SildeComponents/Hotelform";
 import InsurenceForm from "../SildeComponents/InsurenceForm";
 import Seopage from "../SildeComponents/Seopage";
-import FAQSection from "../SildeComponents/FAQSection"
+import FAQSection, { homeFaqs } from "../SildeComponents/FAQSection";
 import SEO from "../Components/SEO";
 
 // --- Icons ---
@@ -31,7 +31,7 @@ import {
   FaGlobeAsia,
   FaChevronDown,
 } from "react-icons/fa";
-import PrivacyPolicyPage from "./PrivacyPolicyPage";
+import ResponsiveImage from "../Components/ResponsiveImage";
 
 // --- Animation Variants ---
 const sectionVariant = {
@@ -91,24 +91,6 @@ const dropboxCountries = [
 function Home() {
   const [activeMainTab, setActiveMainTab] = useState("Visa");
 
-  // --- NEW: Loading State for Splash Screen (Session Persist) ---
-  const [isLoading, setIsLoading] = useState(() => {
-    // Check if user has already seen the splash screen in this session
-    return !sessionStorage.getItem("hasSeenSplash");
-  });
-
-  // --- NEW: Timer to remove Splash Screen ---
-  useEffect(() => {
-    if (isLoading) {
-      // Show splash screen for 2.8 seconds, then show website
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-        sessionStorage.setItem("hasSeenSplash", "true"); // Mark as seen
-      }, 2800);
-      return () => clearTimeout(timer);
-    }
-  }, [isLoading]);
-
   const isFormOpen = activeMainTab !== null;
 
   const formVariants = {
@@ -141,105 +123,17 @@ function Home() {
     }
   };
 
-  useEffect(() => {
-    document.title = "Home - O.S Travel & Tours";
-  }, []);
 
   return (
     <>
       <SEO
-        title="Best Travel Agency in Islamabad | Flights, Visas, Umrah & Hotels"
-        description="OS Travels & Tours is Islamabad's trusted travel agency offering cheap flight booking, visa assistance, Umrah & Hajj packages, hotel reservations and custom tour packages across Pakistan."
-        keywords={[
-          "OS Travels Islamabad",
-          "best travel agency in Pakistan",
-          "cheap flights Islamabad",
-          "visa consultant Blue Area Islamabad",
-          "Umrah packages 2025",
-          "Hajj packages Pakistan",
-          "flight booking online Pakistan",
-          "hotel reservation Pakistan",
-          "tour packages Pakistan",
-        ]}
+        title="Travel Agency in Islamabad: Visa, Umrah & Flights"
+        description="OS Travels & Tours in Blue Area, Islamabad: visa file processing for 50+ countries, e-visas, Umrah packages, flights, hotels and travel insurance. Call 051-2120700."
+        image="/images/og-default.jpg"
         path="/"
+        faqs={homeFaqs}
       />
-      <AnimatePresence mode="wait">
-        {/* --- 1. INTRO SPLASH SCREEN --- */}
-        {isLoading ? (
-          <motion.div
-            key="splash-screen"
-            className="fixed inset-0 z-9999 flex flex-col items-center justify-center bg-blue-600"
-            initial={{ opacity: 1 }}
-            exit={{ y: -1000, opacity: 1, transition: { duration: 0.8, ease: "easeInOut" } }} // Slide up exit
-          >
-            {/* Animated Icons Container */}
-            <div className="relative w-32 h-32 mb-8">
-              {/* Spinning Globe */}
-              <motion.div
-                initial={{ rotate: 0, opacity: 0, scale: 0.5 }}
-                animate={{ rotate: 360, opacity: 1, scale: 1 }}
-                transition={{ duration: 2, ease: "easeOut" }}
-                className="absolute inset-0 flex items-center justify-center text-blue-200"
-              >
-                <FaGlobeAsia className="text-8xl opacity-30" />
-              </motion.div>
-
-              {/* Plane Flying In */}
-              <motion.div
-                initial={{ x: -100, y: 50, opacity: 0, scale: 0.5 }}
-                animate={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-                transition={{ duration: 1.5, ease: "backOut", delay: 0.2 }}
-                className="absolute inset-0 flex items-center justify-center text-white drop-shadow-lg"
-              >
-                <FaPlane className="text-7xl transform -rotate-45" />
-              </motion.div>
-            </div>
-
-            {/* Text Animation */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1, duration: 0.8 }}
-              className="text-white text-2xl font-light tracking-widest mb-2"
-            >
-              WELCOME TO
-            </motion.h1>
-
-            <motion.h2
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1.5, duration: 0.5, type: "spring" }}
-              className="text-white text-4xl md:text-5xl font-extrabold tracking-tight text-center px-4"
-            >
-              O.S TRAVEL & TOURS
-            </motion.h2>
-
-            {/* Loading Dots */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 2 }}
-              className="mt-8 flex gap-2"
-            >
-              {[0, 1, 2].map((i) => (
-                <motion.div
-                  key={i}
-                  className="w-3 h-3 bg-white rounded-full"
-                  animate={{ y: [0, -10, 0] }}
-                  transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.2 }}
-                />
-              ))}
-            </motion.div>
-          </motion.div>
-        ) : (
-          /* --- 2. MAIN WEBSITE CONTENT --- */
-          <motion.div
-            key="main-content"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="w-full bg-white overflow-x-hidden"
-          >
+          <div className="w-full bg-white overflow-x-hidden">
             {/* --- HERO SECTION --- */}
             <section className="w-full relative min-h-[500px] flex flex-col items-center justify-start pt-28 pb-20">
 
@@ -250,22 +144,13 @@ function Home() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1 }}
               >
-                <motion.div
-                  className="w-full h-full bg-cover bg-center"
-                  initial={{ scale: 1 }}
-                  animate={{ scale: 1.1 }}
-                  transition={{ duration: 20, repeat: Infinity, repeatType: "reverse", ease: "linear" }}
-                  style={{
-                    backgroundImage:
-                      "url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070&auto=format&fit=crop')",
-                  }}
-                />
+                <ResponsiveImage name="hero-lake" alt="" priority className="w-full h-full object-cover hero-zoom" />
                 {/* Premium Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-transparent" />
               </motion.div>
 
               <div className="w-full px-4 flex flex-col items-center z-10">
-                <motion.h2
+                <motion.h1
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, ease: "easeOut" }}
@@ -275,7 +160,10 @@ function Home() {
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
                     FOR LESS
                   </span>
-                </motion.h2>
+                  <span className="block mt-4 text-lg md:text-2xl font-semibold tracking-normal">
+                    Travel agency in Islamabad for visas, Umrah, flights and hotels
+                  </span>
+                </motion.h1>
 
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
@@ -307,7 +195,7 @@ function Home() {
 
                   {/* --- Main Form Box --- */}
                   <div className={`relative transition-all duration-300 bg-white/80 backdrop-blur-sm rounded-b-3xl ${isFormOpen ? "p-6 md:p-8" : "h-0 overflow-hidden"}`}>
-                    <AnimatePresence mode="wait">
+                    <AnimatePresence mode="wait" initial={false}>
                       {renderSearchForm()}
                     </AnimatePresence>
                   </div>
@@ -330,10 +218,9 @@ function Home() {
                     Your Trusted Partner in Travel
                   </h2>
                   <p className="text-lg text-gray-600">
-                    O.S. Travel & Tours – Islamabad’s Top-Rated Travel Agency
-                    O.S. Travel & Tours is one of the leading travel agencies in Islamabad, Pakistan, trusted for reliable visa processing,Travel Insurance,  affordable flight bookings, and fully customized international tour packages.
+                    O.S. Travel & Tours is one of the leading travel agencies in Islamabad, Pakistan, trusted for reliable visa processing, travel insurance, affordable flight bookings, and fully customized international tour packages.
 
-                    We provide professional visa consultancy for more than 50+ countries, including UAE, Saudi Arabia, Malaysia, Turkey, Schengen, UK, USA, and many more — with the highest approval guidance.
+                    We provide professional visa consultancy for more than 50 countries, including UAE, Saudi Arabia, Malaysia, Turkey, Schengen, UK, USA, and many more. The embassy always makes the final decision.
                   </p>
                 </div>
                 <motion.div
@@ -378,7 +265,7 @@ function Home() {
                     Official Dropbox Services
                   </h2>
                   <p className="text-lg text-gray-700 max-w-3xl mx-auto">
-                    We are proud to be **official authorized Dropbox agents** for several embassies.
+                    We are proud to be <strong>official authorized Dropbox agents</strong> for several embassies.
                     This allows us to provide the fastest, most secure, and most reliable E-Visa and sticker visa processing for these destinations.
                   </p>
                 </div>
@@ -422,13 +309,15 @@ function Home() {
                   <VisaCategoryCard
                     title="Schengen & Global File Processing"
                     desc="Expert guidance for complex, interview-based visas to Europe, USA, UK, & Canada."
-                    imageUrl="https://www.azal.az/_next/static/media/sengen_79ef5255d7.png" // Paris
+                    image="travel-planning-map"
+                    alt="Planning a Europe trip on a map with a notebook and camera"
                     linkTo="/fileprocessing"
                   />
                   <VisaCategoryCard
                     title="Asia & Africa E-Visas"
                     desc="Fast, simple E-Visa processing for top destinations like Turkey, Dubai (UAE), Malaysia, & more."
-                    imageUrl="https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3?q=80&w=2071&auto=format&fit=crop" // Japan
+                    image="japan-pagoda"
+                    alt="Pagoda with Mount Fuji in the background, Japan"
                     linkTo="/visas"
                   />
                 </motion.div>
@@ -447,7 +336,8 @@ function Home() {
                 <VisaCategoryCard
                   title="Hajj & Umrah Packages"
                   desc="Book your blessed journey with us. We offer all-inclusive 5-Star and Economy packages from Pakistan."
-                  imageUrl="https://invent.trips.pk/Images/cmsThumbnails/umrah-packages.jpg" // Kaaba
+                  image="masjid-nabawi-madinah"
+                  alt="Masjid an-Nabawi in Madinah at sunset"
                   linkTo="/haj"
                 />
               </div>
@@ -455,9 +345,6 @@ function Home() {
 
 
 
-            {/* --- FINAL CTA SECTION --- */}
-
-            <PrivacyPolicyPage />
             {/* --- TESTIMONIALS SECTION --- */}
             <motion.section
               variants={sectionVariant}
@@ -493,9 +380,7 @@ function Home() {
             <FAQSection />
             <Seopage />
 
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
     </>
   );
 }
@@ -515,13 +400,13 @@ const FeatureCard = ({ icon, title, desc }) => (
   </motion.div>
 );
 
-const VisaCategoryCard = ({ title, desc, imageUrl, linkTo }) => (
+const VisaCategoryCard = ({ title, desc, image, alt, linkTo }) => (
   <motion.div
     variants={gridItemVariant}
     whileHover={{ y: -5 }}
     className="relative rounded-2xl overflow-hidden shadow-2xl h-[400px] group cursor-pointer"
   >
-    <img src={imageUrl} alt={title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+    <ResponsiveImage name={image} alt={alt} sizes="(min-width: 1024px) 50vw, 100vw" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
     <div className="absolute inset-0 p-8 flex flex-col justify-end items-start transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
@@ -530,10 +415,10 @@ const VisaCategoryCard = ({ title, desc, imageUrl, linkTo }) => (
 
       <Link
         to={linkTo}
-        className="opacity-0 group-hover:opacity-100 bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold py-3 px-8 rounded-full 
+        className="md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold py-3 px-8 rounded-full 
                    hover:bg-white hover:text-blue-900 transition-all duration-300 transform translate-y-4 group-hover:translate-y-0"
       >
-        Explore Now
+        Explore {title}
       </Link>
     </div>
   </motion.div>
@@ -565,7 +450,10 @@ const DropboxCard = ({ name, code, to }) => (
         <img
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           src={`https://flagcdn.com/w320/${code.toLowerCase()}.png`}
-          alt={`${name} Flag`}
+          alt={`Flag of ${name}`}
+          width="320"
+          height="213"
+          loading="lazy"
         />
         <div className="absolute top-2 right-2 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
           <FaStar className="text-yellow-300" />

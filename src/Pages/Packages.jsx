@@ -90,12 +90,12 @@ const Packages = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20 font-sans text-slate-800 relative">
+      {/* Shows results only after a search on the home page, so it is not a landing page. */}
       <SEO
-        title="Tour & Travel Packages | Compare & Book Online"
-        description="Browse and compare OS Travels & Tours packages: flights, hotels and travel insurance bundled into affordable tour packages for destinations worldwide."
-        keywords="travel packages Pakistan, tour packages online, holiday packages Pakistan, flight and hotel packages, travel insurance packages"
+        title="Travel Insurance Plans"
+        description="Compare travel insurance plans from your search."
         path="/packages"
-        breadcrumbs={[{ name: "Home", url: "/" }, { name: "Packages" }]}
+        noindex
       />
 
       {/* --- CONFIRMATION MODAL --- */}

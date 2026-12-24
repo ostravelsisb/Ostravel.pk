@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
   MdPhone,
@@ -10,6 +10,7 @@ import {
 import { db } from "../firbase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import SEO from "../Components/SEO";
+import ResponsiveImage from "../Components/ResponsiveImage";
 // --- Animation Variants ---
 const sectionVariant = {
   hidden: { opacity: 0, y: 50 },
@@ -70,9 +71,6 @@ const InfoCard = ({ icon, title, children }) => (
 
 // --- Main Contact Page Component ---
 function Contact() {
-  useEffect(() => {
-    document.title = "Contact Us - O.S Travel & Tours"; // Dynamically sets title
-  }, []);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -107,19 +105,15 @@ function Contact() {
   return (
     <div className="w-full bg-gray-50 overflow-x-hidden">
       <SEO
-        title="Contact Us | Islamabad Office, Blue Area"
-        description="Get in touch with OS Travels & Tours in Blue Area, Islamabad for visa consultancy, flight booking, Umrah packages and holiday tour inquiries. Call 051-2120700 or email info@ostravels.com."
-        keywords="contact OS Travels, travel agency Blue Area Islamabad, visa consultant contact number, travel agency phone number Islamabad"
+        title="Contact Our Blue Area, Islamabad Office"
+        description="Visit OS Travels & Tours at Aaly Plaza, Blue Area, Islamabad, Monday to Saturday, 10 AM to 7 PM. Call 051-2120700 or WhatsApp 0333-5542877 for visas and bookings."
         path="/contact"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Contact" }]}
+        pageType="ContactPage"
       />
       {/* 1. Hero Section */}
       <div className="relative w-full h-64 md:h-72 bg-blue-500">
-        <img
-          src="https://tnu.edu.eg/Design/assets/media/contact.jpg"
-          alt="Contact us background"
-          className="w-full h-full object-cover opacity-20"
-        />
+        <ResponsiveImage name="contact-phone" alt="" priority className="w-full h-full object-cover opacity-20" />
         <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -127,7 +121,7 @@ function Contact() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-4xl md:text-6xl font-bold text-white mb-2"
           >
-            Get in Touch
+            Contact OS Travels & Tours
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -183,6 +177,7 @@ function Contact() {
                 Office # 3, Aaly Plaza, Fazal e Haq Rd, Block E G 6/2 Blue Area,
                 Islamabad
               </p>
+              <p className="mt-1">Monday to Saturday, 10:00 AM to 7:00 PM</p>
             </InfoCard>
           </motion.div>
 
@@ -313,6 +308,7 @@ function Contact() {
               referrerPolicy="no-referrer-when-downgrade"
               // This src is generated from your exact address and is the correct way to embed
               src="https://maps.google.com/maps?q=Office%20%23%203%2C%20Aaly%20Plaza%2C%20Fazal%20e%20Haq%20Rd%2C%20Block%20E%20G%206%2F2%20Blue%20Area%2C%20Islamabad&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              title="Map to OS Travels & Tours, Aaly Plaza, Blue Area, Islamabad"
             ></iframe>
           </div>
         </div>

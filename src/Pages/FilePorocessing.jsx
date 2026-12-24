@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import SEO from "../Components/SEO";
+import ResponsiveImage from "../Components/ResponsiveImage";
 // --- Icons (from react-icons) ---
 import {
   FaPassport,
@@ -73,7 +74,10 @@ const CountryCard = ({ name, code, to }) => (
         <img
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           src={`https://flagcdn.com/w320/${code.toLowerCase()}.png`}
-          alt={`${name} Flag`}
+          alt={`Flag of ${name}`}
+          width="320"
+          height="213"
+          loading="lazy"
         />
       </div>
       <div className="p-5">
@@ -171,11 +175,16 @@ const reviews = [
 // Corrected function name from FilePorocessing to FileProcessing
 function FilePorocessing() {
 
-  useEffect(()=>{
-    document.title = "Visa Porcessing Os Travels and Tours"
-  },[])
   return (
     <div className="w-full bg-white overflow-x-hidden">
+      <SEO
+        title="Visa File Processing: Schengen, UK, USA, Canada"
+        description="Visa file processing from Islamabad for Schengen, UK, USA, Canada and Australia: document checklist, form filling, appointment booking and interview preparation."
+        path="/fileprocessing"
+        image="/images/travel-planning-map-1600.webp"
+        breadcrumbs={[{ name: "Home", url: "/" }, { name: "Visa File Processing" }]}
+        faqs={faqs.map(({ q, a }) => ({ q, a: a.replaceAll("*", "") }))}
+      />
       {/* 1. Hero Section */}
       <motion.div
         variants={pageVariants}
@@ -184,12 +193,8 @@ function FilePorocessing() {
         className="relative w-full h-[450px]"
       >
         {/* Image of visa documents and a passport */}
-        <img
-          src="https://images.unsplash.com/photo-1556742502-0c0f9b09204e?q=80&w=2070&auto=format&fit=crop"
-          alt="Visa application forms and passport"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-blue-900 bg-opacity-70" />
+        <ResponsiveImage name="travel-planning-map" alt="Planning a trip on a map with a notebook" priority className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-blue-900/70" />
         <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-6">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -197,7 +202,7 @@ function FilePorocessing() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-4xl md:text-6xl font-extrabold text-white mb-4"
           >
-            Expert Visa File Processing
+            Visa File Processing in Islamabad
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -383,6 +388,7 @@ const AccordionItem = ({ q, a }) => {
     <div className="border-b border-gray-200">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
         className="flex justify-between items-center w-full p-6 text-left"
       >
         <span className="text-lg font-semibold text-gray-800">{q}</span>
@@ -394,19 +400,17 @@ const AccordionItem = ({ q, a }) => {
           <FaChevronDown className="shrink-0" />
         </motion.div>
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1, paddingTop: '0px', paddingBottom: '24px' }}
-            exit={{ height: 0, opacity: 0, paddingTop: '0px', paddingBottom: '0px' }}
+      {/* Always in the HTML so search engines can read the answer; only its height is toggled. */}
+      <motion.div
+        initial={false}
+        animate={isOpen ? { height: 'auto', opacity: 1, paddingTop: '0px', paddingBottom: '24px' } : { height: 0, opacity: 0, paddingTop: '0px', paddingBottom: '0px' }}
+        aria-hidden={!isOpen}
+        style={{ overflow: 'hidden' }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <p className="text-gray-600 px-6">{a}</p>
+            <p className="text-gray-600 px-6">{a.replaceAll("*", "")}</p>
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

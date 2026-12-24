@@ -1,4 +1,5 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { PresenceContext } from 'framer-motion';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import './index.css';
 import ScrollToTop from './StateManagement/ScrollToTop';
@@ -14,12 +15,14 @@ import RequireUser from './Context/RequireUser';
 // --- Components (Eager Load) ---
 import Navbar from './Components/Navbar';
 import Footer from './Components/Footer';
-import Chatbot from './Chatbot/Chatbot';
-import LiveChatWidget from './Chatbot/LiveChatWidget';
-import Whatsapp from './Chatbot/Whatsapp';
 import { useAuth } from './Context/AuthContext';
 
 import LoadingSpinner from './Components/LoadingSpinner';
+
+// --- Floating widgets: loaded after the page itself, never part of the HTML ---
+const Chatbot = lazy(() => import('./Chatbot/Chatbot'));
+const LiveChatWidget = lazy(() => import('./Chatbot/LiveChatWidget'));
+const Whatsapp = lazy(() => import('./Chatbot/Whatsapp'));
 
 // --- Pages (Lazy Load) ---
 const Home = lazy(() => import('./Pages/Home'));
@@ -31,6 +34,7 @@ const HajandUmmrah = lazy(() => import('./Pages/HajandUmmrah'));
 const CountryPage = lazy(() => import('./Pages/Countrypage'));
 const Packages = lazy(() => import('./Pages/Packages'));
 const NotFound = lazy(() => import('./Pages/NotFound'));
+const PrivacyPolicyPage = lazy(() => import('./Pages/PrivacyPolicyPage'));
 const Reviews = lazy(() => import('./Pages/Reviews'));
 const LegacyCountryRedirect = lazy(() => import('./Pages/LegacyCountryRedirect'));
 const BlogIndex = lazy(() => import('./Pages/BlogIndex'));
@@ -66,14 +70,29 @@ function SupportWidget() {
   return currentUser ? <LiveChatWidget /> : <Chatbot />;
 }
 
+// The first page view is server-rendered HTML that is already visible, so its
+// entrance animations are skipped (they would hide text that is on screen).
+// Pages opened by in-app navigation afterwards animate as before.
+const SKIP_ENTRANCE = {
+  id: 'first-view', initial: false, isPresent: true, custom: undefined,
+  register: () => () => {}, onExitComplete: () => {},
+};
+// Must stay an object: framer-motion runs different hooks when the context is null.
+const PLAY_ENTRANCE = { ...SKIP_ENTRANCE, initial: undefined };
+
 function App() {
   const location = useLocation();
+  const [firstPath] = useState(location.pathname);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!hasNavigated && location.pathname !== firstPath) setHasNavigated(true);
   const isAdminRoute =
   location.pathname.startsWith('/admin') ||
   location.pathname.startsWith('/subadmin');
 
   return (
-    <>
+    <PresenceContext.Provider value={hasNavigated ? PLAY_ENTRANCE : SKIP_ENTRANCE}>
       <CurrencyProvider>
         <AuthProvider>
           <ScrollToTop />
@@ -88,6 +107,8 @@ function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/visas" element={<Visas />} />
               <Route path="/haj" element={<HajandUmmrah />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage key="privacy" doc="privacy" />} />
+              <Route path="/terms-of-service" element={<PrivacyPolicyPage key="terms" doc="terms" />} />
               <Route path="/reviews" element={<Reviews />} />
               <Route path="/blog" element={<BlogIndex />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
@@ -184,14 +205,18 @@ function App() {
           {!isAdminRoute && (
             <>
               <Footer />
-              <SupportWidget />
-              <Whatsapp />
+              {mounted && (
+                <Suspense fallback={null}>
+                  <SupportWidget />
+                  <Whatsapp />
+                </Suspense>
+              )}
             </>
           )}
 
         </AuthProvider>
       </CurrencyProvider>
-    </>
+    </PresenceContext.Provider>
   );
 }
 

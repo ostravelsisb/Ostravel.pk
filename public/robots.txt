@@ -1,21 +1,8 @@
+# Everything public may be crawled, including by AI search crawlers.
+# Account, checkout and admin screens are kept out of results with a noindex
+# header (vercel.json). They are not blocked here on purpose: a blocked page
+# can still be listed, because Google never gets to see its noindex.
 User-agent: *
 Allow: /
 
-# Block crawling of query-string URLs (filters, session params)
-Disallow: /*?*
-
-# Private / non-indexable app routes
-Disallow: /admin
-Disallow: /subadmin
-Disallow: /dashboard
-Disallow: /login
-Disallow: /signup
-Disallow: /purchase
-Disallow: /paypage
-Disallow: /payment-return
-Disallow: /apply-visa
-Disallow: /visa-payment
-Disallow: /visa-confirmation
-Disallow: /bookingconfirmation
-
-Sitemap: https://www.ostravels.com/sitemap.xml
+Sitemap: https://www.ostravel.pk/sitemap.xml

@@ -28,7 +28,29 @@ const itemVariants = {
     }
 };
 
-export default function PrivacyPolicyPage() {
+const PAGES = {
+    privacy: {
+        heading: "Privacy Policy",
+        section: 0,
+        seo: {
+            title: "Privacy Policy",
+            description: "How OS Travels & Tours collects, uses, shares and protects your personal details, passport data and payments when you book travel or apply for a visa.",
+            path: "/privacy-policy",
+        },
+    },
+    terms: {
+        heading: "Terms and Conditions",
+        section: 1,
+        seo: {
+            title: "Booking Terms and Conditions",
+            description: "Booking terms of OS Travels & Tours: fares and ticketing, visa decisions, cancellations and refunds, traveller responsibilities and limits of liability.",
+            path: "/terms-of-service",
+        },
+    },
+};
+
+export default function PrivacyPolicyPage({ doc = "privacy" }) {
+    const page = PAGES[doc];
     
     // Expanded Data Structure with SEO-friendly content and Local Context (CNIC, NADRA, etc.)
     const policySections = [
@@ -104,13 +126,7 @@ export default function PrivacyPolicyPage() {
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
-            <SEO
-                title="Privacy Policy"
-                description="Read the OS Travels & Tours privacy policy covering data collection, usage, cookies and refund/cancellation terms for our travel, visa and Umrah services."
-                keywords="OS Travels privacy policy, travel agency terms Pakistan"
-                path="/privacy-policy"
-                breadcrumbs={[{ name: "Home", url: "/" }, { name: "Privacy Policy" }]}
-            />
+            <SEO {...page.seo} breadcrumbs={[{ name: "Home", url: "/" }, { name: page.heading }]} />
             {/* --- HERO SECTION --- */}
             {/* styled to look like a premium corporate header */}
             <div className="relative bg-blue-900 text-white pt-24 pb-32 px-4 overflow-hidden">
@@ -130,8 +146,7 @@ export default function PrivacyPolicyPage() {
                         <span className="text-sm font-medium tracking-wide text-blue-100">Verified & Trusted Agency</span>
                     </div>
                     <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
-                        Legal Documentation & <br className="hidden md:block" /> 
-                        <span className="text-teal-400">Traveler Policies</span>
+                        {page.heading}
                     </h1>
                     <p className="text-lg md:text-xl text-blue-200 max-w-3xl mx-auto leading-relaxed">
                         Transparency is the foundation of your journey. Please review our policies regarding privacy, booking conditions, and refunds to ensure a smooth travel experience.
@@ -148,9 +163,9 @@ export default function PrivacyPolicyPage() {
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
-                    className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+                    className="grid grid-cols-1 gap-8"
                 >
-                    {policySections.map((section) => (
+                    {[policySections[page.section]].map((section) => (
                         <motion.div 
                             key={section.title}
                             variants={itemVariants}

@@ -1,17 +1,16 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { HiOutlineEmojiSad } from "react-icons/hi";
+import SEO from "../Components/SEO";
 
 export default function NotFound() {
     const navigate = useNavigate();
 
-    useEffect(() => {
-        document.title = "Page Not Found - O.S Travel & Tours";
-    }, []);
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 text-center px-4">
+            <SEO title="Page Not Found" description="This page does not exist or has moved." path="/404" noindex />
             <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 // --- Icons ---
@@ -10,6 +10,8 @@ import {
 import UmrahBookingForm from '../SildeComponents/UmrahBookingForm';
 import { useCurrency } from '../Context/CurrencyContext';
 import SEO from '../Components/SEO';
+import ResponsiveImage from '../Components/ResponsiveImage';
+import { SITE_URL, ORG_REF } from '../seo/site';
 
 // --- Master Data (All Packages) ---
 const allPackages = [
@@ -163,8 +165,7 @@ const allPackages = [
 ];
 
 const hajjPackage = {
-  title: "Hajj 2026 Packages",
-  description: "Our Hajj packages are in high demand. We provide complete services including accommodation near Haram, food, transport, and guided support throughout your journey. Pre-registration is now open."
+  description: "We help with Hajj travel from Pakistan, including accommodation near the Haram, food, transport and guided support throughout your journey. Contact our team for the coming season's registration dates, quota and package prices."
 };
 
 const faqs = [
@@ -172,6 +173,32 @@ const faqs = [
   { q: "What is included in the package?", a: "Packages include Visa, Return Flights, Accommodation, and Transport (Airport-Hotel-Ziyarat)." },
   { q: "How do I get an Umrah visa?", a: "We process the Umrah E-Visa for you. It requires a passport copy and photograph." }
 ];
+
+// Same packages and prices that are shown on the page.
+const packagesSchema = {
+  "@type": "ItemList",
+  "@id": `${SITE_URL}/haj#packages`,
+  name: "Umrah packages from Pakistan",
+  itemListElement: allPackages.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "TouristTrip",
+      name: `${p.title} Umrah Package`,
+      description: `${p.duration}. Hotels: ${p.hotels}. ${p.distance}.`,
+      touristType: "Umrah pilgrims",
+      provider: ORG_REF,
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "PKR",
+        lowPrice: Math.min(...p.priceList.map((x) => x.price)),
+        highPrice: Math.max(...p.priceList.map((x) => x.price)),
+        offerCount: p.priceList.length,
+        url: `${SITE_URL}/haj`,
+      },
+    },
+  })),
+};
 
 // --- Animation Variants ---
 const sectionVariant = {
@@ -194,9 +221,6 @@ function HajandUmmrah() {
   const [filterDuration, setFilterDuration] = useState('all'); // all, 14, 21
   const [sortOrder, setSortOrder] = useState('asc'); // asc, desc
 
-  useEffect(() => {
-    document.title = "Umrah Packages 2026 - O.S Travel & Tours";
-  }, []);
 
   // Filter and Sort Logic
   const filteredPackages = useMemo(() => {
@@ -227,11 +251,13 @@ function HajandUmmrah() {
   return (
     <div className="w-full bg-slate-50 overflow-x-hidden font-sans">
       <SEO
-        title="Umrah & Hajj Packages 2025 | Economy to VIP Packages"
-        description="Book affordable Umrah and Hajj packages 2025 with OS Travels & Tours: flights, visa processing, Makkah & Madinah hotels near Haram, Ziarat tours and transport included."
-        keywords="Umrah packages 2025, Hajj packages Pakistan, cheap Umrah packages, Umrah packages from Islamabad, Makkah Madinah hotel packages, VIP Umrah package, economy Umrah package, Hajj visa Pakistan"
+        title="Umrah Packages from Islamabad: 14 & 21 Days"
+        description="Compare 14 and 21 day Umrah packages from Pakistan with prices per person for sharing, quad, triple and double rooms, hotel names and distance from the Haram."
         path="/haj"
+        image="/images/masjid-nabawi-madinah-1600.webp"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Umrah & Hajj Packages" }]}
+        faqs={faqs}
+        schema={packagesSchema}
       />
 
       {/* 1. Premium Hero Section */}
@@ -240,11 +266,7 @@ function HajandUmmrah() {
         animate={{ opacity: 1 }}
         className="relative w-full h-[500px]"
       >
-        <img
-          src="https://invent.trips.pk/Images/cmsThumbnails/umrah-packages.jpg"
-          alt="Kaaba"
-          className="w-full h-full object-cover"
-        />
+        <ResponsiveImage name="masjid-nabawi-madinah" alt="Masjid an-Nabawi in Madinah at sunset" priority className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900/70 via-slate-900/60 to-slate-900/90" />
         <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-6">
           <motion.div
@@ -256,10 +278,10 @@ function HajandUmmrah() {
               Spiritual Journey
             </span>
             <h1 className="text-4xl md:text-7xl font-bold text-white mb-6 drop-shadow-2xl">
-              Hajj & Umrah <span className="text-amber-500">2026</span>
+              Umrah & Hajj <span className="text-amber-500">Packages</span>
             </h1>
             <p className="text-xl text-gray-200 max-w-2xl mx-auto leading-relaxed">
-              Premium 14-Day & 21-Day packages tailored for your comfort.
+              14 and 21 day Umrah packages from Pakistan with visa, flights, hotels and transport.
             </p>
           </motion.div>
         </div>
@@ -282,6 +304,7 @@ function HajandUmmrah() {
                 <FaCalendarAlt /> Duration
               </div>
               <select
+                aria-label="Filter by duration"
                 value={filterDuration}
                 onChange={(e) => setFilterDuration(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 text-slate-700 py-2.5 px-4 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none cursor-pointer font-medium"
@@ -298,6 +321,7 @@ function HajandUmmrah() {
                 <FaFilter /> Distance
               </div>
               <select
+                aria-label="Filter by distance"
                 value={filterDistance}
                 onChange={(e) => setFilterDistance(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 text-slate-700 py-2.5 px-4 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none cursor-pointer font-medium"
@@ -315,6 +339,7 @@ function HajandUmmrah() {
                 <FaSortAmountDown /> Price
               </div>
               <select
+                aria-label="Sort by price"
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 text-slate-700 py-2.5 px-4 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none cursor-pointer font-medium"
@@ -351,14 +376,14 @@ function HajandUmmrah() {
             {/* Package Grid */}
             <div className="lg:col-span-2">
               <div className="mb-6">
-                <h2 className="text-3xl font-bold text-slate-800">Available Packages</h2>
+                <h2 className="text-3xl font-bold text-slate-800">Umrah Package Prices per Person</h2>
                 <p className="text-slate-500 mt-1">
                   Showing {filteredPackages.length} packages
                   {filterDuration !== 'all' && ` for ${filterDuration} Days`}
                 </p>
               </div>
 
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={filterDistance + filterDuration + sortOrder + currency}
                   variants={gridContainerVariant}
@@ -396,16 +421,16 @@ function HajandUmmrah() {
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-4">
                 <div className="bg-amber-100 p-3 rounded-full text-amber-600 text-2xl"><FaKaaba /></div>
-                <h2 className="text-3xl font-bold text-slate-800">Hajj 2026</h2>
+                <h2 className="text-3xl font-bold text-slate-800">Hajj from Pakistan</h2>
               </div>
               <p className="text-lg text-slate-600 leading-relaxed mb-6">{hajjPackage.description}</p>
               <Link to="/contact" className="inline-block bg-slate-900 text-white font-semibold px-8 py-3 rounded-lg hover:bg-slate-800 transition-colors">
-                Pre-Register Now
+                Ask About Hajj Registration
               </Link>
             </div>
             <div className="w-full md:w-1/3">
               <div className="bg-amber-50 rounded-2xl p-6 border border-amber-100 text-center">
-                <h4 className="text-amber-800 font-bold text-xl">Limited Slots</h4>
+                <p className="text-amber-800 font-bold text-xl">Limited Slots</p>
                 <p className="text-amber-700/80 text-sm mt-2">Book early to secure best locations.</p>
               </div>
             </div>
@@ -537,6 +562,7 @@ const AccordionItem = ({ q, a }) => {
     <div className="border border-slate-200 rounded-lg overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
         className="flex justify-between items-center w-full p-5 text-left bg-slate-50 hover:bg-slate-100 transition-colors"
       >
         <span className="font-semibold text-slate-700">{q}</span>
@@ -544,18 +570,16 @@ const AccordionItem = ({ q, a }) => {
           <FaChevronDown className="text-slate-400" />
         </motion.div>
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+      {/* Always in the HTML so search engines can read the answer; only its height is toggled. */}
+      <motion.div
+        initial={false}
+        animate={isOpen ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
+        aria-hidden={!isOpen}
+        style={{ overflow: 'hidden' }}
             className="overflow-hidden bg-white"
           >
             <p className="p-5 text-slate-600 leading-relaxed border-t border-slate-100">{a}</p>
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

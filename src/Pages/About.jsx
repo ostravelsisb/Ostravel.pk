@@ -1,7 +1,8 @@
 import React, { useState } from "react"; // Added useState
 // Import Framer Motion
 import { motion, AnimatePresence } from "framer-motion"; // Added AnimatePresence
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import ResponsiveImage from "../Components/ResponsiveImage";
 import SEO from "../Components/SEO";
 
 
@@ -81,7 +82,10 @@ const FlagCard = ({ country, code }) => (
     <img
       className="w-16 h-10 object-cover rounded"
       src={`https://flagcdn.com/w160/${code.toLowerCase()}.png`}
-      alt={`${country} flag`}
+      alt=""
+      width="160"
+      height="107"
+      loading="lazy"
     />
     <span className="font-semibold text-gray-700 text-sm text-center">
       {country}
@@ -111,6 +115,7 @@ const AccordionItem = ({ q, a }) => {
     <div className="border-b border-gray-200">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
         className="flex justify-between items-center w-full p-6 text-left"
       >
         <span className="text-lg font-semibold text-gray-800">{q}</span>
@@ -122,19 +127,17 @@ const AccordionItem = ({ q, a }) => {
           <FaChevronDown className="shrink-0" />
         </motion.div>
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1, paddingTop: '0px', paddingBottom: '24px' }}
-            exit={{ height: 0, opacity: 0, paddingTop: '0px', paddingBottom: '0px' }}
+      {/* Always in the HTML so search engines can read the answer; only its height is toggled. */}
+      <motion.div
+        initial={false}
+        animate={isOpen ? { height: 'auto', opacity: 1, paddingTop: '0px', paddingBottom: '24px' } : { height: 0, opacity: 0, paddingTop: '0px', paddingBottom: '0px' }}
+        aria-hidden={!isOpen}
+        style={{ overflow: 'hidden' }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
             <p className="text-gray-600 px-6">{a}</p>
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };
@@ -142,9 +145,6 @@ const AccordionItem = ({ q, a }) => {
 
 // --- Main About Page Component ---
 function About() {
-  useEffect(() => { 
-    document.title = "About Us - O.S Travel & Tours"; // Dynamically sets title
-  }, []);
   const countries = [
     { name: "Schengen", code: "eu" },
     { name: "United Kingdom", code: "gb" },
@@ -259,19 +259,17 @@ function About() {
   return (
     <div className="w-full bg-white overflow-x-hidden">
       <SEO
-        title="About Us | Trusted Travel Agency in Islamabad Since Years"
-        description="Learn about OS Travels & Tours, a trusted Islamabad-based travel agency specializing in visa consultancy, Umrah & Hajj packages, flight booking and holiday tours across Pakistan."
-        keywords="about OS Travels, travel agency Islamabad history, visa consultancy company Pakistan, trusted travel partner Pakistan"
+        title="About Our Islamabad Travel Agency, Since 2009"
+        description="OS Travels & Tours is a travel agency in Blue Area, Islamabad, helping clients across Pakistan with visa files, Umrah packages, flights and hotels since 2009."
         path="/about"
+        image="/images/mountain-lake-boat-1600.webp"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "About Us" }]}
+        faqs={faqs}
+        pageType="AboutPage"
       />
       {/* 1. Hero Section */}
       <div className="relative w-full h-64 md:h-80 bg-blue-600">
-        <img
-          src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop"
-          alt="Beautiful travel destination with mountains and a lake"
-          className="w-full h-full object-cover opacity-30"
-        />
+        <ResponsiveImage name="mountain-lake-boat" alt="Wooden boat on a mountain lake" priority className="w-full h-full object-cover opacity-30" />
         <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -513,9 +511,9 @@ function About() {
             viewport={{ once: true, amount: 0.2 }}
             className="bg-gray-50 p-6 rounded-lg"
           >
-            <h4 className="text-xl font-semibold text-center text-gray-800 mb-6">
+            <h3 className="text-xl font-semibold text-center text-gray-800 mb-6">
               We Process Visas For Destinations Including:
-            </h4>
+            </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {countries.map((country) => (
                 <FlagCard
@@ -669,13 +667,12 @@ function About() {
           travel agents in Islamabad, we look forward to helping you create
           unforgettable travel experiences!
         </p>
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-lg px-10 py-3 transition-colors"
+        <Link
+          to="/contact"
+          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-lg px-10 py-3 transition-colors"
         >
           Contact Us Today
-        </motion.button>
+        </Link>
       </motion.section>
     </div>
   );

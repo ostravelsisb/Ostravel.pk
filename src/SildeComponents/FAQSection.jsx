@@ -38,22 +38,8 @@ const faqData = [
   }
 ];
 
-// --- Schema.org Generator for SEO ---
-const generateFAQSchema = () => {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqData.map(item => ({
-      "@type": "Question",
-      "name": item.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": item.answer
-      }
-    }))
-  };
-  return JSON.stringify(schema);
-};
+// Passed to <SEO faqs> by the home page.
+export const homeFaqs = faqData.map(({ question, answer }) => ({ q: question, a: answer }));
 
 // --- Single Accordion Item Component ---
 const FAQItem = ({ item, isOpen, onClick }) => {
@@ -82,20 +68,18 @@ const FAQItem = ({ item, isOpen, onClick }) => {
         </motion.span>
       </button>
 
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+      {/* Always in the HTML so search engines can read the answer; only its height is toggled. */}
+      <motion.div
+        initial={false}
+        animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+        aria-hidden={!isOpen}
+        style={{ overflow: 'hidden' }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
           >
             <div className="px-6 pb-6 pt-0 text-gray-600 leading-relaxed border-t border-gray-100 mt-2">
               <p className="pt-4">{item.answer}</p>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
     </motion.div>
   );
 };
@@ -125,12 +109,6 @@ const FAQSection = () => {
       viewport={{ once: true, amount: 0.1 }}
       className="py-16 md:py-24 bg-white"
     >
-      {/* Inject JSON-LD Schema for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: generateFAQSchema() }}
-      />
-
       <div className="max-w-4xl mx-auto px-6">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">

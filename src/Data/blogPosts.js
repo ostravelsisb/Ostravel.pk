@@ -1,10 +1,10 @@
 // ============================================================================
 // BLOG CONTENT — OS Travels & Tours
 // Each post: slug, category, title, excerpt, image, author, date, readTime,
-// tags (used as SEO keywords), content blocks (h2/p/list), and optional faqs
+// tags, links (related pages shown under the post), content blocks (h2/p/list), and optional faqs
 // (rendered + emitted as FAQPage JSON-LD on the post page).
 // Add a new post by pushing another object here — BlogIndex, category
-// filters, and the sitemap generator script all read from this file.
+// filters, and the sitemap (built by scripts/prerender.js) read from this file.
 // ============================================================================
 
 export const blogCategories = [
@@ -18,14 +18,20 @@ export const blogCategories = [
 export const blogPosts = [
   {
     slug: "malaysia-visa-guide-from-pakistan",
+    seoTitle: "Malaysia Visa from Pakistan: 2026 Guide",
+    seoDescription:
+      "Malaysia eVisa guide for Pakistani travellers: required documents, bank statement, normal and urgent processing times, and common reasons for rejection.",
     category: "Visa Guides",
     title: "Malaysia Visa from Pakistan: Complete 2026 Guide",
     excerpt:
       "Everything Pakistani travelers need to know about the Malaysia eVisa — required documents, bank balance proof, fees, processing time and how to apply through an authorized agent.",
     image:
-      "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=1400&auto=format&fit=crop",
+      "/images/blog-malaysia-1600.webp",
+    imageAlt: "Petronas Towers in Kuala Lumpur at dusk",
+    links: ["/visa/malaysia", "/visa/thailand", "/visa/singapore", "/visa/indonesia"],
     author: "OS Travels & Tours Desk",
     date: "2026-05-12",
+    updated: "2026-12-24",
     readTime: "7 min read",
     tags: [
       "Malaysia visa from Pakistan",
@@ -38,36 +44,43 @@ export const blogPosts = [
       { type: "p", text: "Pakistani citizens can travel to Malaysia on an eVisa, a single-entry electronic visa that's processed entirely online and typically approved within a few working days. This guide walks through the requirements, common rejection reasons, and how to avoid delays." },
       { type: "h2", text: "Documents you'll need" },
       { type: "list", items: [
-        "Passport valid for at least 6 months from travel date",
+        "Passport valid for at least 9 months (scan of the first two pages)",
+        "CNIC copy",
         "Recent passport-size photograph on white background",
         "Confirmed return flight ticket",
         "Hotel booking confirmation for the full stay",
-        "Bank statement showing sufficient funds for the trip",
+        "Last 6 months' bank statement and account maintenance letter",
+        "Visa request letter",
       ]},
       { type: "h2", text: "Processing time and fees" },
-      { type: "p", text: "Standard eVisa processing takes 3-5 working days once documents are submitted correctly. Fees vary by visa validity and are charged in addition to the embassy's own eVisa fee — ask your agent for the current breakdown before applying." },
+      { type: "p", text: "Normal processing takes about 4-6 days once documents are submitted correctly, and urgent processing takes 24-48 hours for a higher fee. Fees vary by visa validity and are charged in addition to the embassy's own eVisa fee — ask your agent for the current breakdown before applying." },
       { type: "h2", text: "Common reasons for rejection" },
       { type: "list", items: [
         "Bank statement balance too low or inconsistent with declared trip length",
         "Blurry or non-compliant photograph",
-        "Passport with less than 6 months validity",
+        "Passport with too little validity left",
         "Mismatched names between passport and supporting documents",
       ]},
       { type: "p", text: "Working with an experienced visa consultant reduces rejection risk significantly, since documents get reviewed before submission rather than after a rejection notice arrives." },
     ],
     faqs: [
-      { q: "How long does a Malaysia eVisa take to process?", a: "Typically 3-5 working days once your documents are submitted correctly." },
+      { q: "How long does a Malaysia eVisa take to process?", a: "About 4-6 days for normal processing, or 24-48 hours for urgent processing, once your documents are submitted correctly." },
       { q: "Can Pakistani citizens extend a Malaysia tourist visa?", a: "Short extensions are sometimes possible through Malaysian Immigration, but approval isn't guaranteed and depends on your entry conditions." },
     ],
   },
   {
     slug: "umrah-packages-2026-what-to-know",
+    seoTitle: "Umrah Packages 2026: What's Included",
+    seoDescription:
+      "What economy, standard and VIP Umrah packages include: flights, hotel distance from the Haram, transport and visa, plus questions to ask before booking.",
     category: "Umrah & Hajj",
     title: "Umrah Packages 2026: What's Included and How to Choose",
     excerpt:
       "A breakdown of what economy, standard and VIP Umrah packages typically include — flights, hotel distance from Haram, transport and visa — so you can compare offers properly.",
     image:
-      "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1400&auto=format&fit=crop",
+      "/images/masjid-nabawi-madinah-1600.webp",
+    imageAlt: "Masjid an-Nabawi in Madinah at sunset",
+    links: ["/haj"],
     author: "OS Travels & Tours Desk",
     date: "2026-04-28",
     readTime: "6 min read",
@@ -108,7 +121,9 @@ export const blogPosts = [
     excerpt:
       "What 'file processing' actually means for a Schengen visa application, what documents are checked before submission, and why it reduces rejection risk.",
     image:
-      "https://images.unsplash.com/photo-1499591934245-40b55745b905?q=80&w=1400&auto=format&fit=crop",
+      "/images/travel-planning-map-1600.webp",
+    imageAlt: "Planning a Europe trip on a map with a notebook",
+    links: ["/fileprocessing", "/visa/france", "/visa/germany", "/visa/italy", "/visa/spain"],
     author: "OS Travels & Tours Desk",
     date: "2026-04-10",
     readTime: "6 min read",
@@ -138,14 +153,20 @@ export const blogPosts = [
   },
   {
     slug: "turkey-visa-for-pakistani-citizens",
+    seoTitle: "Turkey Visa for Pakistanis: eVisa or Sticker",
+    seoDescription:
+      "When Pakistani citizens qualify for Turkey's eVisa and when a sticker visa from the embassy is required, with documents and typical processing times.",
     category: "Visa Guides",
     title: "Turkey Visa for Pakistani Citizens: eVisa vs Sticker Visa",
     excerpt:
       "Understanding when Pakistani citizens qualify for Turkey's eVisa versus when a sticker visa from the embassy is required, plus documents and typical timelines.",
     image:
-      "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?q=80&w=1400&auto=format&fit=crop",
+      "/images/blog-turkey-1600.webp",
+    imageAlt: "Galata Tower above the rooftops of Istanbul",
+    links: ["/visa/turkey", "/visa/azerbaijan", "/visa/uae"],
     author: "OS Travels & Tours Desk",
     date: "2026-03-22",
+    updated: "2026-12-24",
     readTime: "5 min read",
     tags: [
       "Turkey visa Pakistan",
@@ -154,30 +175,33 @@ export const blogPosts = [
       "Turkey visa requirements Pakistani citizens",
     ],
     content: [
-      { type: "p", text: "Turkey's eVisa system covers many nationalities, but Pakistani passport holders generally require a sticker visa processed through the Turkish embassy or an authorized visa center rather than the online eVisa — the exact requirement can change, so it's worth confirming current rules before booking flights." },
+      { type: "p", text: "Pakistani passport holders can use Turkey's online eVisa only if they already hold a valid visa or residence permit from the USA, UK, Canada or a Schengen country. Everyone else needs a sticker visa through the Turkish embassy or an authorized visa center. Rules can change, so confirm them before booking flights." },
       { type: "h2", text: "Typical requirements for the sticker visa" },
       { type: "list", items: [
         "Passport valid 6+ months beyond the travel date",
         "Confirmed round-trip flight reservation",
         "Hotel booking for the full duration of stay",
         "Bank statement covering the trip",
-        "Travel insurance valid for the Schengen/Turkey region",
+        "Travel insurance valid for Turkey",
       ]},
       { type: "h2", text: "Processing timeline" },
-      { type: "p", text: "Sticker visa processing for Pakistani applicants generally takes longer than eVisa-eligible nationalities — plan several weeks ahead rather than booking close to your travel date." },
+      { type: "p", text: "Allow about 15 to 18 working days for the sticker visa, compared with 1-2 working days for an eVisa if you qualify. Apply several weeks before your travel date." },
     ],
     faqs: [
-      { q: "Can Pakistani citizens use Turkey's online eVisa?", a: "Requirements change periodically — most Pakistani applicants currently need the sticker visa process rather than the online eVisa. Confirm current rules before applying." },
+      { q: "Can Pakistani citizens use Turkey's online eVisa?", a: "Only if you already hold a valid visa or residence permit from the USA, UK, Canada or a Schengen country. Other applicants need a sticker visa. Confirm current rules before applying." },
     ],
   },
   {
     slug: "international-travel-packing-checklist",
+    seoTitle: "International Travel Packing Checklist",
     category: "Travel Tips",
     title: "International Travel Packing Checklist for First-Time Flyers",
     excerpt:
       "A practical packing and documentation checklist for anyone flying internationally for the first time — from carry-on rules to what to keep in hand luggage.",
     image:
-      "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1400&auto=format&fit=crop",
+      "/images/airplane-wing-1600.webp",
+    imageAlt: "Airplane wing above the clouds",
+    links: ["/visas"],
     author: "OS Travels & Tours Desk",
     date: "2026-03-02",
     readTime: "5 min read",
@@ -213,7 +237,10 @@ export function getPostBySlug(slug) {
 }
 
 export function getRelatedPosts(currentSlug, category, limit = 3) {
-  return blogPosts
-    .filter((p) => p.slug !== currentSlug && p.category === category)
-    .slice(0, limit);
+  const others = blogPosts.filter((p) => p.slug !== currentSlug);
+  // Same category first, then the rest, so every post links to a few others.
+  return [
+    ...others.filter((p) => p.category === category),
+    ...others.filter((p) => p.category !== category),
+  ].slice(0, limit);
 }

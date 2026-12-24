@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   FaPlane,
   FaFileAlt,
@@ -17,8 +17,6 @@ import {
 
 // --- SEO Data & Content ---
 
-const COMPANY_NAME = "OS Travels & Tours ISB";
-
 const SERVICES = [
   {
     title: "Flight Booking Services",
@@ -34,7 +32,7 @@ const SERVICES = [
     icon: <FaFileAlt className="w-8 h-8 text-green-600" />,
     shortDesc: "Expert Visa Processing",
     description: "Navigating visa complexities can be daunting. OS Travels & Tours ISB simplifies this process by offering professional visa assistance services, ensuring every step of the application is handled with precision.",
-    details: "We provide accurate, up-to-date information on visa requirements for the USA, UK, Canada, Schenegen, and Middle East. Our services include detailed guidance on tourist, business, and student visas. We assist with documentation, appointment scheduling, and interview preparation to ensure you proceed confidently. Our support team is available to address time-sensitive visa issues."
+    details: "We provide accurate, up-to-date information on visa requirements for the USA, UK, Canada, Schengen, and Middle East. Our services include detailed guidance on tourist, business, and student visas. We assist with documentation, appointment scheduling, and interview preparation to ensure you proceed confidently. Our support team is available to address time-sensitive visa issues."
   },
   {
     title: "Hotel Reservations",
@@ -45,7 +43,7 @@ const SERVICES = [
     details: "From luxury resorts to budget-friendly lodgings, our global network ensures you find the perfect stay. We partner with renowned hotel chains and independent establishments to offer options near city centers, airports, or tourist attractions. Enjoy seamless booking with instant confirmations."
   },
   {
-    title: "Umrah and Hajj Packages 2025",
+    title: "Umrah and Hajj Packages",
     id: "umrah",
     icon: <FaMoon className="w-8 h-8 text-amber-500" />,
     shortDesc: "Spiritual Pilgrimage Services",
@@ -98,25 +96,6 @@ const AIRLINES = [
   "Lufthansa", "Ryanair", "Singapore Airlines", "Air Asia", "Air Canada",
   "Austrian Airlines", "EasyJet", "Thai Airways", "American Airlines", "Turkish Airlines",
   "Air Malindo", "Air China", "Air Arabia", "AirBlue", "Emirates", "Fly Jinnah", "AirSial"
-];
-
-// --- UPDATED HOTELS & KEYWORDS LIST ---
-const HOTELS = [
-  "Al-Eiman Royal Hotel", "Hotels In Makkah And Madinah", "Shaza Al Madina",
-  "Sofaraa Al Huda Hotel Madinah", "Al Kiswah Towers Hotel", "Serena Hotel Faisalabad",
-  "Serena Hotel Gilgit", "Serena Hotel Hunza", "Serena Hotel Islamabad",
-  "Serena Hotel Khaplu", "Serena Hotel Quetta", "Serena Hotel Shigar Fort",
-  "Serena Hotel Swat", "Marriott Hotel Islamabad", "Marriott Hotel Karachi",
-  "Dar Al Tawhid", "Makarim Ajyad Hotel", "Intercontinental Dar Al Tawhid",
-  "Fairmont Clock Tower Makkah", "Hotels in Makkah Near Haram", "Pullman Zamzam Makkah",
-  "Swissotel Makkah", "Movenpick Hajar Tower", "Makkah Millennium Hotel",
-  "Hilton Makkah Convention Hotel", "Dar Al Taqwa", "Al Haram Hotel", "Anjum Hotel",
-  "Dar Al Hijra Intercontinental Hotel", "Al Marwa Rayhaan By Rotana", "Umrah Hotels",
-  "3 Star Hotels in Makkah", "Nearest Hotels in Makkah and Madinah", "Madinah Hilton Hotel",
-  "Pullman zamzam Madina", "Intercontinental Madinah Dar Al Iman an IHG Hotel",
-  "Closest Hotel to Makkah", "10 Best Hotels in Makkah", "Nearest Hotel in Makkah Haram",
-  "Luxury Hotels in Makkah Saudi Arabia", "4 Star Hotels in Makkah Near Haram",
-  "3 Star Hotels in Medina", "4 Star Hotels in Medina"
 ];
 
 // --- Components ---
@@ -230,61 +209,20 @@ const RefundPolicySection = () => (
   </section>
 );
 
-const KeywordCloud = () => (
-  <div className="bg-gray-900 text-gray-400 py-16 px-4 text-xs leading-relaxed border-t border-gray-800">
+const AirlinesList = () => (
+  <section className="bg-gray-900 text-gray-400 py-16 px-4 text-sm leading-relaxed border-t border-gray-800">
     <div className="max-w-7xl mx-auto">
-      <h4 className="text-gray-200 font-bold mb-6 uppercase tracking-wider text-center text-sm">Our Airline Partners & Destinations</h4>
-
-      {/* Airlines Cloud */}
-      <div className="flex flex-wrap gap-x-3 gap-y-2 justify-center text-center mb-8">
-        {AIRLINES.map((airline, i) => (
-          <span key={i} className="hover:text-white transition-colors cursor-default">
-            {airline} <span className="text-gray-700 ml-2">|</span>
-          </span>
-        ))}
-      </div>
-
-      <div className="my-8 border-t border-gray-800 w-1/2 mx-auto"></div>
-
-      <h4 className="text-gray-200 font-bold mb-6 uppercase tracking-wider text-center text-sm">Top Hotels & Accommodation Keywords</h4>
-
-      {/* Hotels Cloud */}
-      <div className="flex flex-wrap gap-x-3 gap-y-2 justify-center text-center">
-        {HOTELS.map((hotel, i) => (
-          <span key={i} className="hover:text-white transition-colors cursor-default">
-            {hotel} <span className="text-gray-700 ml-2">|</span>
-          </span>
-        ))}
-      </div>
-
-      <div className="my-8 border-t border-gray-800"></div>
-
-      <p className="text-center max-w-4xl mx-auto opacity-70">
-        Cheap Flights Islamabad  Visa Consultant Blue Area • Umrah Packages 2025 • Best Travel Agency Pakistan •
-        Travel Insurance Online •  Hajj Services •
-        Corporate Travel Management • Air Blue Tickets • Serene Air Booking • PIA Flight Schedule
-      </p>
+      <h2 className="text-gray-200 font-bold mb-6 text-center text-lg">Airlines We Book</h2>
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 justify-center text-center">
+        {AIRLINES.map((airline) => <li key={airline}>{airline}</li>)}
+      </ul>
     </div>
-  </div>
+  </section>
 );
 
 // --- Main App Component ---
 
 const Seopage = () => {
-  const [scrolled, setScrolled] = useState(false);
-
-  // SEO: Update document title dynamically
-  useEffect(() => {
-    document.title = "OS Travels & Tours ISB | Best Travel Agency in Islamabad | Flights, Umrah & Visas";
-  }, []);
-
-  // Handle scroll for navbar styling
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
 
@@ -293,7 +231,7 @@ const Seopage = () => {
       {/* Services Grid */}
       <section id="services" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Our Premium Services</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Our Travel Services</h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
             OS Travels & Tours ISB offers a comprehensive suite of travel solutions tailored to make every journey memorable.
           </p>
@@ -309,8 +247,7 @@ const Seopage = () => {
       {/* Refund Policy Section */}
       <RefundPolicySection />
 
-      {/* SEO Keyword Cloud */}
-      <KeywordCloud />
+      <AirlinesList />
 
     </div>
 

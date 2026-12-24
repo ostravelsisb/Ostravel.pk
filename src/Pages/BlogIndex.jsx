@@ -12,16 +12,14 @@ export default function BlogIndex() {
       ? blogPosts
       : blogPosts.filter((p) => p.category === activeCategory);
 
-  const allTags = [...new Set(blogPosts.flatMap((p) => p.tags))].slice(0, 20);
-
   return (
     <div className="w-full bg-white overflow-x-hidden min-h-screen">
       <SEO
-        title="Travel & Visa Blog | Guides, Tips & Umrah Advice"
-        description="OS Travels & Tours blog: visa guides, Umrah & Hajj package advice, file processing explainers and travel tips for Pakistani citizens traveling abroad."
-        keywords={allTags}
+        title="Visa & Travel Guides for Pakistani Travellers"
+        description="Practical guides for travellers from Pakistan: Malaysia, Turkey and Schengen visas, choosing an Umrah package, and what to pack for a first international trip."
         path="/blog"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Blog" }]}
+        pageType="CollectionPage"
       />
 
       {/* Hero */}
@@ -64,8 +62,10 @@ export default function BlogIndex() {
             >
               <div className="h-48 overflow-hidden">
                 <img
-                  src={post.image}
-                  alt={post.title}
+                  src={post.image.replace("-1600", "-800")}
+                  alt={post.imageAlt}
+                  width="800"
+                  height="450"
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />

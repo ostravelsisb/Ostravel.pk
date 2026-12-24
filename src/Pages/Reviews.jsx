@@ -12,14 +12,8 @@ const Reviews = () => {
   return (
     <div className="w-full bg-white overflow-x-hidden">
       <SEO
-        title="Customer Reviews | OS Travels & Tours Islamabad"
-        description="Read real customer reviews for OS Travels & Tours on Google and Facebook. See what our visa, Umrah and flight booking customers say about our service in Islamabad, Pakistan."
-        keywords={[
-          "OS Travels reviews",
-          "OS Travels Islamabad reviews",
-          "best travel agency reviews Pakistan",
-          "visa agency reviews Islamabad",
-        ]}
+        title="Customer Reviews on Google and Facebook"
+        description="Read reviews of OS Travels & Tours, Islamabad, on Google and Facebook from visa, Umrah and flight booking customers, or leave a review of your own."
         path="/reviews"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Reviews" }]}
       />

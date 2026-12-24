@@ -13,6 +13,10 @@ import { useAuth } from "../Context/AuthContext";
 import { signOut } from "../firbase";
 import { useCurrency } from "../Context/CurrencyContext";
 
+// Country name in the menu -> real page slug (some slugs are irregular).
+const SLUGS = { "Czech Republic": "czechrepublic" };
+const visaPath = (name) => `/visa/${SLUGS[name] || name.toLowerCase().replace(/\s+/g, "-")}`;
+
 // --- Config for Navigation Links ---
 const navItems = [
   { name: "Home", to: "/", icon: HiOutlineHome },
@@ -20,7 +24,7 @@ const navItems = [
   { name: "Visa", to: "/visas", dropdownType: "visa", icon: HiOutlineGlobeAlt },
   { name: "File Process", to: "/fileprocessing", dropdownType: "fileProcess", icon: HiOutlineDocumentText },
   { name: "Contact", to: "/contact", icon: HiOutlinePhone },
-  { name: "Haj and Ummrah", to: "/haj", icon: FaKaaba },
+  { name: "Umrah & Hajj", to: "/haj", icon: FaKaaba },
   { name: "Reviews", to: "/reviews", icon: HiOutlineStar },
   { name: "Blog", to: "/blog", icon: HiOutlineNewspaper },
 ];
@@ -92,6 +96,12 @@ const fileProcessCountryData = [
 ];
 
 // --- Shared dropdown motion presets ---
+const menuMotion = (open) => ({
+  initial: false,
+  animate: open ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.97 },
+  transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+  style: { visibility: open ? "visible" : "hidden", pointerEvents: open ? "auto" : "none" },
+});
 const dropdownMotion = {
   initial: { opacity: 0, y: 10, scale: 0.97 },
   animate: { opacity: 1, y: 0, scale: 1 },
@@ -105,7 +115,7 @@ const SimpleNavLink = ({ item, scrolled }) => {
   return (
     <NavLink to={item.to} className="relative group">
       {({ isActive }) => (
-        <div className="relative flex items-center gap-1 px-2.5 xl:px-3.5 py-2 whitespace-nowrap">
+        <div className="relative flex items-center gap-1 px-2.5 2xl:px-3.5 py-2 whitespace-nowrap">
           {/* hover / active glass pill */}
           <span
             className={`absolute inset-0 rounded-full transition-all duration-300 ease-out ${
@@ -115,7 +125,7 @@ const SimpleNavLink = ({ item, scrolled }) => {
             }`}
           />
           <Icon className={`relative z-10 text-[14px] transition-all duration-300 ${isActive ? "text-white" : "text-gray-400 group-hover:text-blue-500 group-hover:-translate-y-px"}`} />
-          <span className={`relative z-10 text-[12px] xl:text-[14px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-gray-700 group-hover:text-blue-600"}`}>
+          <span className={`relative z-10 text-[12px] 2xl:text-[14px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-gray-700 group-hover:text-blue-600"}`}>
             {item.name}
           </span>
         </div>
@@ -130,11 +140,10 @@ const VisaDropdown = () => {
   const [activeCategory, setActiveCategory] = useState("Asia");
   const location = useLocation();
   const isActive = location.pathname.startsWith("/visa");
-  const currentList = visaCountryData[activeCategory];
 
   return (
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <div className="relative flex items-center gap-1 px-2.5 xl:px-3.5 py-2 cursor-pointer whitespace-nowrap group">
+      <Link to="/visas" onClick={() => setOpen(false)} aria-expanded={open} className="relative flex items-center gap-1 px-2.5 2xl:px-3.5 py-2 cursor-pointer whitespace-nowrap group">
         <span
           className={`absolute inset-0 rounded-full transition-all duration-300 ease-out ${
             isActive
@@ -143,14 +152,13 @@ const VisaDropdown = () => {
           }`}
         />
         <HiOutlineGlobeAlt className={`relative z-10 text-[14px] transition-colors duration-300 ${isActive ? "text-white" : "text-gray-400 group-hover:text-blue-500"}`} />
-        <span className={`relative z-10 text-[12px] xl:text-[14px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-gray-700 group-hover:text-blue-600"}`}>Visa</span>
+        <span className={`relative z-10 text-[12px] 2xl:text-[14px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-gray-700 group-hover:text-blue-600"}`}>Visa</span>
         <HiChevronDown className={`relative z-10 text-[10px] transition-all duration-300 ${isActive ? "text-white" : "text-gray-400 group-hover:text-blue-500"} ${open ? "rotate-180" : ""}`} />
-      </div>
+      </Link>
 
-      <AnimatePresence>
-        {open && (
+      {/* Kept in the DOM while closed so the links are crawlable. */}
           <motion.div
-            {...dropdownMotion}
+            {...menuMotion(open)}
             className="absolute top-full left-1/2 -translate-x-1/2 mt-3 flex bg-white/95 backdrop-blur-md shadow-2xl shadow-slate-900/15 rounded-3xl overflow-hidden z-50 w-[520px] border border-white/60 ring-1 ring-black/5"
           >
             <div className="w-1/3 bg-slate-50/80 border-r border-slate-100 py-2">
@@ -169,27 +177,30 @@ const VisaDropdown = () => {
                 </div>
               ))}
             </div>
-            <div className="w-2/3 h-80 overflow-y-auto p-2.5">
-              {currentList.map((country, i) => (
-                <motion.div key={country.code} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.015, duration: 0.2 }}>
+            {Object.entries(visaCountryData).map(([region, list]) => (
+            <div key={region} className={`w-2/3 h-80 overflow-y-auto p-2.5 ${region === activeCategory ? "" : "hidden"}`}>
+              {list.map((country) => (
+                <div key={country.code}>
                   <Link
-                    to={`/visa/${country.name.toLowerCase().replace(/\s+/g, "")}`}
+                    to={visaPath(country.name)}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-blue-50 transition-colors duration-150 group/item"
                   >
                     <img
                       src={`https://flagcdn.com/w40/${country.code}.png`}
-                      alt={country.name}
+                      alt=""
+                      width="24"
+                      height="16"
+                      loading="lazy"
                       className="w-6 h-4 object-cover rounded-sm border border-gray-200 shadow-sm transition-transform duration-200 group-hover/item:scale-110"
                     />
                     <span className="text-sm font-semibold text-slate-700 group-hover/item:text-blue-600">{country.name}</span>
                   </Link>
-                </motion.div>
+                </div>
               ))}
             </div>
+            ))}
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };
@@ -202,7 +213,7 @@ const FileProcessDropdown = () => {
 
   return (
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <div className="relative flex items-center gap-1 px-2.5 xl:px-3.5 py-2 cursor-pointer whitespace-nowrap group">
+      <Link to="/fileprocessing" onClick={() => setOpen(false)} aria-expanded={open} className="relative flex items-center gap-1 px-2.5 2xl:px-3.5 py-2 cursor-pointer whitespace-nowrap group">
         <span
           className={`absolute inset-0 rounded-full transition-all duration-300 ease-out ${
             isActive
@@ -211,36 +222,36 @@ const FileProcessDropdown = () => {
           }`}
         />
         <HiOutlineDocumentText className={`relative z-10 text-[14px] transition-colors duration-300 ${isActive ? "text-white" : "text-gray-400 group-hover:text-blue-500"}`} />
-        <span className={`relative z-10 text-[12px] xl:text-[14px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-gray-700 group-hover:text-blue-600"}`}>File Process</span>
+        <span className={`relative z-10 text-[12px] 2xl:text-[14px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-gray-700 group-hover:text-blue-600"}`}>File Process</span>
         <HiChevronDown className={`relative z-10 text-[10px] transition-all duration-300 ${isActive ? "text-white" : "text-gray-400 group-hover:text-blue-500"} ${open ? "rotate-180" : ""}`} />
-      </div>
-      <AnimatePresence>
-        {open && (
+      </Link>
+      {/* Kept in the DOM while closed so the links are crawlable. */}
           <motion.div
-            {...dropdownMotion}
+            {...menuMotion(open)}
             className="absolute top-full left-1/2 -translate-x-1/2 mt-3 bg-white/95 backdrop-blur-md shadow-2xl shadow-slate-900/15 rounded-3xl overflow-hidden z-50 w-64 border border-white/60 ring-1 ring-black/5"
           >
             <div className="overflow-y-auto p-2.5">
-              {fileProcessCountryData.map((country, i) => (
-                <motion.div key={country.code} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03, duration: 0.2 }}>
+              {fileProcessCountryData.map((country) => (
+                <div key={country.code}>
                   <Link
-                    to={`/visa/${country.name.toLowerCase().replace(/\s+/g, "-")}`}
+                    to={visaPath(country.name)}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-blue-50 transition-colors duration-150 group/item"
                   >
                     <img
                       src={`https://flagcdn.com/w40/${country.code}.png`}
-                      alt={country.name}
+                      alt=""
+                      width="24"
+                      height="16"
+                      loading="lazy"
                       className="w-6 h-4 object-cover rounded-sm border border-gray-200 shadow-sm transition-transform duration-200 group-hover/item:scale-110"
                     />
                     <span className="text-sm font-semibold text-slate-700 group-hover/item:text-blue-600">{country.name}</span>
                   </Link>
-                </motion.div>
+                </div>
               ))}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };
@@ -326,7 +337,7 @@ function Navbar() {
                 whileTap={{ scale: 0.93 }}
                 className="flex items-center gap-2 xl:gap-3 origin-left"
               >
-                <img src={logo} alt="OS Logo" className="w-[52px] h-[52px] xl:w-[68px] xl:h-[68px] object-contain flex-shrink-0 drop-shadow-sm" />
+                <img src={logo} alt="OS Travels & Tours logo" className="w-[52px] h-[52px] xl:w-[68px] xl:h-[68px] object-contain flex-shrink-0 drop-shadow-sm" />
                 <div className="w-px h-8 bg-gradient-to-b from-transparent via-gray-300 to-transparent flex-shrink-0" />
                 <span className="text-sm xl:text-lg font-extrabold tracking-tight whitespace-nowrap">
                   <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">O.S</span>
@@ -403,7 +414,7 @@ function Navbar() {
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="cursor-pointer hover:text-blue-600 transition-colors text-xs xl:text-sm font-medium px-2"
+                      className="cursor-pointer hover:text-blue-600 transition-colors whitespace-nowrap text-xs xl:text-sm font-medium px-2"
                     >
                       Sign in
                     </motion.button>
@@ -429,7 +440,7 @@ function Navbar() {
             <div className="flex-1 flex justify-center">
               <Link to="/">
                 <motion.div animate={{ scale: scrolled ? 0.9 : 1 }} transition={{ duration: 0.35 }} className="flex items-center gap-2">
-                  <img src={logo} alt="OS Logo" className="w-[54px] h-[54px] object-contain" />
+                  <img src={logo} alt="OS Travels & Tours logo" className="w-[54px] h-[54px] object-contain" />
                   <div className="w-px h-7 bg-gray-300" />
                   <span className="text-base font-extrabold tracking-tight bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">O.S Travel & Tours</span>
                 </motion.div>
@@ -472,7 +483,7 @@ function Navbar() {
             <div className="flex justify-between items-center w-full h-20 px-4 md:px-6 border-b border-gray-100 flex-none">
               <div className="flex-1 flex justify-start">
                 <div className="flex items-center gap-2">
-                  <img src={logo} alt="OS Logo" className="w-[36px] h-[36px] object-contain" />
+                  <img src={logo} alt="OS Travels & Tours logo" className="w-[36px] h-[36px] object-contain" />
                   <div className="w-px h-7 bg-gray-300" />
                   <span className="text-base font-extrabold tracking-tight text-blue-600">O.S Travel & Tours</span>
                 </div>

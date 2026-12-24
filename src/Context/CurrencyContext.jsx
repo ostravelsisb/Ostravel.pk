@@ -25,14 +25,18 @@ const SYMBOLS = {
 };
 
 export function CurrencyProvider({ children }) {
-    // Try to load from local storage or default to PKR
-    const [currency, setCurrency] = useState(() => {
-        return localStorage.getItem('appCurrency') || 'PKR';
-    });
+    // Start with PKR (what the prerendered HTML shows), then apply the saved choice.
+    const [currency, setCurrencyState] = useState('PKR');
 
     useEffect(() => {
-        localStorage.setItem('appCurrency', currency);
-    }, [currency]);
+        const saved = localStorage.getItem('appCurrency');
+        if (saved && EXCHANGE_RATES[saved]) setCurrencyState(saved);
+    }, []);
+
+    const setCurrency = (next) => {
+        localStorage.setItem('appCurrency', next);
+        setCurrencyState(next);
+    };
 
     // Helper to convert price
     const convertPrice = (priceInPKR) => {
@@ -43,7 +47,7 @@ export function CurrencyProvider({ children }) {
         // Formatting: 
         // PKR: No decimals usually needed for large numbers, but we'll stick to standard locale
         // Others: 2 decimals usually
-        const formattedNumber = converted.toLocaleString(undefined, {
+        const formattedNumber = converted.toLocaleString('en-US', {
             minimumFractionDigits: currency === 'PKR' ? 0 : 2,
             maximumFractionDigits: 2
         });

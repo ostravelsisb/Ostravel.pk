@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import Breadcrumbs from '../Components/Breadcrumbs';
+import { regionOf, relatedCountries, slugName, visaFee } from '../seo/countries';
+import { blogPosts } from '../Data/blogPosts';
 import {
   FaPassport, FaMoneyBillWave, FaClock, FaCalendarAlt, FaFileAlt,
   FaBuilding, FaEnvelope, FaPhone, FaCheckCircle, FaExclamationTriangle,
@@ -38,9 +42,13 @@ const itemVariants = {
  * This is a 1:1 layout match for the old per-country files (Nepal.jsx etc) —
  * same sections, same classNames — just fed by data instead of hardcoded.
  */
-export default function CountryTemplate({ country }) {
+export default function CountryTemplate({ country, slug, seo, breadcrumbs }) {
+  const { name } = seo;
+  const related = relatedCountries(slug);
+  const guide = blogPosts.find((p) => p.links?.[0] === `/visa/${slug}`)
+    || (regionOf(slug)?.key === 'schengen' && blogPosts.find((p) => p.slug.startsWith('schengen')));
   const {
-    name, flagCode, applyKey,
+    flagCode, applyKey,
     visaCards = [], officeInfos = [], faqs = [], reviews = [], serviceCards = [],
   } = country;
 
@@ -51,18 +59,65 @@ export default function CountryTemplate({ country }) {
       initial="hidden"
       animate="visible"
     >
+      <Breadcrumbs items={breadcrumbs} className="mb-6" />
+
       {/* 1. Page Header */}
       <motion.div variants={itemVariants} className="flex items-center gap-4 mb-8">
         <img
           src={`https://flagcdn.com/w160/${flagCode}.png`}
           alt={`Flag of ${name}`}
+          width="160"
+          height="107"
           className="w-16 h-10 object-cover rounded shadow-md"
         />
         <div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800">{name} Visa</h1>
-          <p className="text-xl text-gray-600">Visa Requirements for Pakistani Citizens</p>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800">{seo.heading}</h1>
+          <p className="text-xl text-gray-600">{seo.subheading}</p>
         </div>
       </motion.div>
+
+      <motion.p variants={itemVariants} className="text-lg text-gray-700 leading-relaxed max-w-4xl">
+        {seo.lead}
+      </motion.p>
+      {country.updatedAt && (
+        <p className="mt-2 text-sm text-gray-500">
+          Last updated: <time dateTime={country.updatedAt}>
+            {new Date(country.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          </time>
+        </p>
+      )}
+
+      {/* Fees at a glance */}
+      {visaCards.length > 0 && (
+        <motion.section variants={itemVariants} className="mt-8 bg-white rounded-lg shadow-lg overflow-x-auto">
+          <h2 className="text-2xl font-bold text-gray-800 p-6 pb-4">
+            {seo.inbound ? 'Pakistan visa fee and processing time' : `${name} visa fee and processing time for Pakistanis`}
+          </h2>
+          <table className="w-full text-left text-gray-700 min-w-[640px]">
+            <thead className="bg-gray-100 text-sm text-gray-600">
+              <tr>
+                {['Visa type', 'Fee', 'Processing time', 'Validity', 'Stay'].map((h) => (
+                  <th key={h} scope="col" className="px-6 py-3 font-semibold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visaCards.map((v, i) => (
+                <tr key={i} className="border-t border-gray-100 align-top">
+                  <th scope="row" className="px-6 py-4 font-semibold text-gray-800">
+                    {v.title}
+                    {v.category && <span className="block text-sm font-normal text-gray-500">{v.category}</span>}
+                  </th>
+                  <td className="px-6 py-4">{visaFee(v)}</td>
+                  <td className="px-6 py-4">{v.processingTime}</td>
+                  <td className="px-6 py-4">{v.validity}</td>
+                  <td className="px-6 py-4">{v.stay}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </motion.section>
+      )}
 
       {/* Apply Now Button */}
       <motion.div variants={itemVariants} className="mt-8 text-center">
@@ -147,10 +202,10 @@ export default function CountryTemplate({ country }) {
       {serviceCards.length > 0 && (
         <motion.div variants={itemVariants} className="mt-12 bg-white p-6 md:p-8 rounded-lg shadow-lg">
           <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">
-            Why Book with <span className="text-blue-600">O.S. Travel & Tours</span>?
+            Why Apply with <span className="text-blue-600">O.S. Travel & Tours</span>?
           </h2>
           <p className="text-lg text-gray-600 text-center mb-8 max-w-3xl mx-auto">
-            As the "Recommended Visa Agency for {name} visa," we provide fast and efficient processing.
+            Our Islamabad team prepares and checks your {name} visa file before it is submitted.
             <strong className="text-gray-800"> We deal in a wide range of services</strong> to make your trip a reality.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -164,7 +219,7 @@ export default function CountryTemplate({ country }) {
       {/* 5. FAQ Section */}
       {faqs.length > 0 && (
         <motion.div variants={itemVariants} className="mt-12 bg-white rounded-lg shadow-lg overflow-hidden">
-          <h2 className="text-3xl font-bold text-gray-800 p-6 md:p-8">Frequently Asked Questions</h2>
+          <h2 className="text-3xl font-bold text-gray-800 p-6 md:p-8">{name} Visa FAQs</h2>
           <div className="border-t border-gray-200">
             {faqs.map((faq, i) => (
               <AccordionItem key={i} q={faq.q} a={faq.a} />
@@ -183,6 +238,27 @@ export default function CountryTemplate({ country }) {
             ))}
           </div>
         </motion.div>
+      )}
+
+      {/* Related pages */}
+      {(related.length > 0 || guide) && (
+        <motion.nav variants={itemVariants} aria-label="Related visa pages" className="mt-12 bg-white p-6 md:p-8 rounded-lg shadow-lg">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">Other visas we handle</h2>
+          <ul className="flex flex-wrap gap-3">
+            {related.map((s) => (
+              <li key={s}>
+                <Link to={`/visa/${s}`} className="inline-block bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-sm rounded-full px-4 py-2">
+                  {slugName(s)} visa
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {guide && (
+            <p className="mt-5 text-gray-700">
+              Read our guide: <Link to={`/blog/${guide.slug}`} className="text-blue-600 hover:underline font-semibold">{guide.title}</Link>
+            </p>
+          )}
+        </motion.nav>
       )}
 
       {/* Footer Note */}
@@ -207,7 +283,7 @@ const VisaCard = ({ visa }) => (
       </div>
 
       <div className="grid grid-cols-2 gap-y-6 gap-x-4 mb-6 pt-4 border-t border-gray-100">
-        <DetailItem icon={<FaMoneyBillWave className="text-green-600" />} label="Visa Fee" value={visa.totalFee} />
+        <DetailItem icon={<FaMoneyBillWave className="text-green-600" />} label="Visa Fee" value={visaFee(visa)} />
         <DetailItem icon={<FaClock className="text-red-600" />} label="Processing Time" value={visa.processingTime} />
         <DetailItem icon={<FaCalendarAlt className="text-blue-600" />} label="Validity" value={visa.validity} />
         <DetailItem icon={<FaCalendarAlt className="text-purple-600" />} label="Stay Duration" value={visa.stay} />
@@ -218,7 +294,7 @@ const VisaCard = ({ visa }) => (
         <>
           <h3 className="text-2xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <FaFileAlt className="text-gray-600" />
-            Documents Required
+            Documents required for the {visa.title}
           </h3>
           <ul className="space-y-3 mb-6">
             {visa.documents.map((doc, i) => (
@@ -257,25 +333,24 @@ const AccordionItem = ({ q, a }) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <div className="border-b border-gray-200">
-      <button onClick={() => setIsOpen(!isOpen)} className="flex justify-between items-center w-full p-6 text-left">
+      <button onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen} className="flex justify-between items-center w-full p-6 text-left">
         <span className="text-lg font-semibold text-gray-800">{q}</span>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-gray-500">
           <FaChevronDown className="shrink-0" />
         </motion.div>
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1, paddingTop: '0px', paddingBottom: '24px' }}
-            exit={{ height: 0, opacity: 0, paddingTop: '0px', paddingBottom: '0px' }}
+      {/* Always in the HTML so search engines can read the answer; only its height is toggled. */}
+      <motion.div
+        initial={false}
+        animate={isOpen ? { height: 'auto', opacity: 1, paddingTop: '0px', paddingBottom: '24px' } : { height: 0, opacity: 0, paddingTop: '0px', paddingBottom: '0px' }}
+        aria-hidden={!isOpen}
+        style={{ overflow: 'hidden' }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <p className="text-gray-600 px-6">{a}</p>
+            <p className="text-gray-600 px-6">{a.replaceAll('*', '')}</p>
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

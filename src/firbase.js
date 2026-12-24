@@ -34,7 +34,10 @@ const app = initializeApp(firebaseConfig);
 // analytics only in browser & when supported
 let analytics = null;
 if (typeof window !== "undefined") {
-  isSupported().then((yes) => yes && (analytics = getAnalytics(app)));
+  // Start analytics once the page has loaded, so it never delays the content.
+  const startAnalytics = () => isSupported().then((yes) => yes && (analytics = getAnalytics(app)));
+  if (document.readyState === "complete") startAnalytics();
+  else window.addEventListener("load", startAnalytics, { once: true });
 }
 
 // Auth instance

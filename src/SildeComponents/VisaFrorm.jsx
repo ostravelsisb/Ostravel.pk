@@ -107,9 +107,9 @@ function VisaForm() {
     <div className="w-full p-0 bg-transparent">
 
       {/* 1. Title */}
-      <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-6 text-center">
+      <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-6 text-center">
         Visa Requirements Check
-      </h3>
+      </h2>
 
       {/* 2. Form Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
@@ -124,12 +124,13 @@ function VisaForm() {
             <input
               type="text"
               value="Pakistan"
+              aria-label="Flying from"
               readOnly
               className="w-full h-14 pl-12 pr-4 py-3 border border-gray-300 bg-gray-50 rounded-lg focus:outline-none cursor-not-allowed font-semibold text-gray-600"
             />
             <img
               src="https://flagcdn.com/w40/pk.png"
-              alt="PK"
+              alt=""
               className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-4 object-cover rounded-sm"
             />
           </div>
@@ -144,10 +145,12 @@ function VisaForm() {
             <button
               type="button"
               onClick={() => setIsOpen((prev) => !prev)}
+              aria-label="Choose destination country"
+              aria-expanded={isOpen}
               className="w-full h-14 pl-12 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white flex items-center text-left"
             >
               <FaMapMarkerAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <span className={selectedDestination ? "text-gray-900" : "text-gray-400"}>
+              <span className={selectedDestination ? "text-gray-900" : "text-gray-500"}>
                 {selectedDestination || "Select Country..."}
               </span>
             </button>

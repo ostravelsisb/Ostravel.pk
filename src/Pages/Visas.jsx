@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useEffect } from "react";
+import ResponsiveImage from "../Components/ResponsiveImage";
 import SEO from "../Components/SEO";
 // --- Icons (from react-icons) ---
 import {
@@ -66,7 +66,10 @@ const CountryCard = ({ name, code, to }) => (
         <img
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           src={`https://flagcdn.com/w320/${code.toLowerCase()}.png`}
-          alt={`${name} Flag`}
+          alt={`Flag of ${name}`}
+          width="320"
+          height="213"
+          loading="lazy"
         />
       </div>
       <div className="p-5">
@@ -89,7 +92,10 @@ const DropboxCard = ({ name, code, to }) => (
         <img
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           src={`https://flagcdn.com/w320/${code.toLowerCase()}.png`}
-          alt={`${name} Flag`}
+          alt={`Flag of ${name}`}
+          width="320"
+          height="213"
+          loading="lazy"
         />
         <div className="absolute top-2 right-2 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
           <FaStar className="text-yellow-300" />
@@ -187,6 +193,7 @@ const globalFileCountries = [
 const asiaMiddleEastCountries = [
   { name: "Azerbaijan", code: "az", to: "/visa/azerbaijan" },
   { name: "Bahrain", code: "bh", to: "/visa/bahrain" },
+  { name: "Cambodia", code: "kh", to: "/visa/cambodia" },
   { name: "China", code: "cn", to: "/visa/china" },
   { name: "Japan", code: "jp", to: "/visa/japan" },
   { name: "Kazakhstan", code: "kz", to: "/visa/kazakhstan" },
@@ -198,7 +205,6 @@ const asiaMiddleEastCountries = [
   { name: "Tajikistan", code: "tj", to: "/visa/tajikistan" },
   { name: "Turkey", code: "tr", to: "/visa/turkey" },
   { name: "UAE", code: "ae", to: "/visa/uae" },
-  { name: "Morocco", code: "ma", to: "/visa/morocco" },
 ];
 
 const africaCountries = [
@@ -206,6 +212,7 @@ const africaCountries = [
   { name: "Ethiopia", code: "et", to: "/visa/ethiopia" },
   { name: "Kenya", code: "ke", to: "/visa/kenya" },
   { name: "Uganda", code: "ug", to: "/visa/uganda" },
+  { name: "Morocco", code: "ma", to: "/visa/morocco" },
   { name: "Zambia", code: "zm", to: "/visa/zambia" },
 ];
 
@@ -220,17 +227,15 @@ const inboundTour = [
 
 // --- Main Visas Page Component ---
 function Visas() {
-  useEffect(()=>{
-    document.title = "Visa we deal in Os Travels and Tours "
-  },[])
   return (
     <div className="w-full bg-white overflow-x-hidden">
       <SEO
-        title="Visa Services | UK, USA, Schengen, Canada & Asia E-Visas"
-        description="Expert visa assistance from OS Travels & Tours: UK, USA, Schengen, Canada, and Asia e-visa processing with documentation support, appointment booking and interview preparation."
-        keywords="visa services Islamabad, Schengen visa Pakistan, UK visa consultant, USA visa assistance, Canada visa Pakistan, Asia e-visa, student visa Pakistan, business visa Pakistan, tourist visa Pakistan"
+        title="Visa Services in Islamabad for 50+ Countries"
+        description="Visa requirements, fees and processing times for Pakistani citizens: Schengen, UK, USA, Canada, UAE, Turkey, Malaysia and more."
         path="/visas"
+        image="/images/airplane-wing-1600.webp"
         breadcrumbs={[{ name: "Home", url: "/" }, { name: "Visa Services" }]}
+        pageType="CollectionPage"
       />
       {/* 1. Hero Section */}
       <motion.div
@@ -239,12 +244,8 @@ function Visas() {
         animate="visible"
         className="relative w-full h-[450px]"
       >
-        <img
-          src="https://images.unsplash.com/photo-1504150558240-0b419c700ab6?q=80&w=2070&auto=format&fit=crop"
-          alt="World map with travel pins"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-blue-900 bg-opacity-70" />
+        <ResponsiveImage name="airplane-wing" alt="Airplane wing above the clouds" priority className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-blue-900/70" />
         <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-6">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -252,7 +253,7 @@ function Visas() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-4xl md:text-6xl font-extrabold text-white mb-4"
           >
-            Visa Services
+            Visa Services in Islamabad
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -283,7 +284,7 @@ function Visas() {
                 Official Dropbox Services
               </h2>
               <p className="text-lg text-gray-700 max-w-3xl mx-auto">
-                We are proud to be **official authorized Dropbox agents** for several embassies.
+                We are proud to be <strong>official authorized Dropbox agents</strong> for several embassies.
                 This allows us to provide the fastest, most secure, and most reliable E-Visa and sticker visa processing for these destinations.
               </p>
             </div>
